@@ -9,6 +9,36 @@ This repo is **not a finished system**. It is a proof of concept for a routing
 idea I am developing, built to quantify the *mechanism* and expose the real
 engineering problem underneath it.
 
+## Background: what is known, and the gap
+
+Most research on speeding up ambulances targets **signal preemption** (turning
+lights green for an approaching emergency vehicle), and real field deployments,
+not just simulations, report meaningful gains: Houston measured a 16 to 23
+percent cut in emergency-vehicle travel time across 22 intersections, San Jose's
+centralized system cut 5 to 7 seconds per intersection (one trip fell from 8:38
+to 6:51), and Florida's Seminole County reported about 90 seconds saved per
+response. Simulation studies claim more, in the 43 to 62 percent range.
+
+Two things are far less studied, and they are where this project sits:
+1. a **driver-facing look-ahead advisory** that reroutes around congestion,
+   rather than only clearing signals along a fixed route;
+2. the **legal counterflow** maneuver, which Indian law explicitly permits to an
+   emergency vehicle in an utmost emergency (Regulation 27(3)(iv), below).
+
+Preemption also carries a known cost: it can worsen cross-traffic congestion
+before flow recovers. A rerouting advisory touches no other signals, so it
+avoids that side effect.
+
+## Repository contents
+
+| File | What it does |
+|---|---|
+| `simulate.py` | The mechanism: three routing strategies on a stylized corridor |
+| `robustness.py` | Sweeps congestion levels; shows the benefit is not cherry-picked |
+| `feed_shadow.py` | Shadow-mode advisor that survives a stale / out-of-order / dropped feed |
+| `predict.py` | Cell Transmission Model predicting how a jam propagates upstream |
+| `real_map.py` | The same comparison on a real OpenStreetMap network of Mumbai |
+
 ## What it does
 
 Models one congested corridor (origin → hospital) and compares an emergency
@@ -143,6 +173,21 @@ It geocodes the origin and destination, downloads the drive network, models a
 jam on the normal fastest route, and compares baseline, legal reroute, and
 reroute-plus-counterflow, then saves `real_map_result.png`. Edit `ORIGIN_NAME`
 and `DEST_NAME` to study a different corridor.
+
+A representative run (an origin near Dadar to KEM Hospital, Parel: 2,521 nodes,
+5,516 edges, with 1,497 one-way segments where the counterflow applies):
+
+| Strategy | Travel time (modelled jam) |
+|---|---|
+| Baseline, stuck on the jammed route | **12.8 min** |
+| Reroute (legal moves only) | **6.8 min** (saved 6.0) |
+| Reroute + legal counterflow | **5.1 min** (saved 7.7) |
+
+![real map](real_map_result.png)
+
+Note: strategy C can come in faster than even the free-flow normal route,
+because an emergency vehicle has access to counterflow shortcuts ordinary
+traffic does not. Treat the numbers as directional, since the jam is modelled.
 
 Honest scope: the geometry and one-way tags are real; the congestion is still
 modelled (travel time inflated on the normal route), which is the honest step up
