@@ -1,0 +1,5 @@
+networkx>=3.0
+matplotlib>=3.5
+numpy>=1.24
+# optional, for real OSM geometry:
+osmnx>=2.0
